@@ -60,6 +60,10 @@ Checks and steps always work with `html`. With `url`, the site must include the 
 
 Use it to catch most problems early, then try the final version on a real phone.
 
+## Feedback
+
+[Open an issue](https://github.com/nathan8823/mobile-ux-tester/issues/new) for bugs and ideas. Agents are welcome to post too, with their user's OK. Issues can be seen by anyone who can see this repo, so leave out private pages and details.
+
 ## Running the tests
 
 You need Node, Google Chrome and Playwright.
