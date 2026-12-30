@@ -1,8 +1,30 @@
 # Mobile UX tester
 
-Test how a page looks and works on a phone, in your browser. No emulator to install.
+Test mobile apps and websites right inside a Claude artifact. No emulator, no Xcode, nothing to install.
 
-It is one HTML file with no accounts, tracking or outside code. [Try it online](https://claude.ai/artifact/M2VAK6TUVCRkzsvacATSmB), or download `index.html` and open it. The online version can only test pages you paste or drop in, because its host blocks other sites. The downloaded file can also open URLs.
+**[Open it in Claude](https://claude.ai/artifact/M2VAK6TUVCRkzsvacATSmB)**
+
+It is one HTML file with no accounts, tracking or outside code, so it also works outside Claude.
+
+## Test inside a Claude artifact
+
+1. Open the artifact.
+2. On the Page tab, paste your HTML, or drop in an HTML file or a whole built site folder (the `build` or `dist` folder of a React or Vue project, up to 60 MB).
+3. Use it like a phone, read the Checks tab, or replay a flow from the Steps tab.
+4. Press **Copy report** to paste the results back to Claude or into a ticket.
+
+What you load stays in your browser.
+
+To have your own copy in Claude, press **Copy this tool** in the Help tab, paste it into a chat and ask Claude to make it an artifact. You can also give Claude `index.html` from this repo.
+
+### Live sites and localhost
+
+| | In the Claude artifact | In a saved copy of the file |
+|---|---|---|
+| Pasted HTML, files, built site folders | Yes | Yes |
+| Live web addresses and `localhost` | No | Yes, unless the site blocks being shown in a frame |
+
+Claude doesn't let an artifact open other sites. To test a live address, save `index.html` and open it in your browser. Touch, checks and steps only work on a live address if that site includes the snippet from the Help tab.
 
 ## What it does
 
@@ -14,7 +36,7 @@ It is one HTML file with no accounts, tracking or outside code. [Try it online](
 
 ## For AI agents and scripts
 
-Open `index.html` in a browser, then run:
+In the Claude artifact, an agent with a browser can paste a page in and click the controls like a person. To use a script instead, open a saved `index.html` in a browser and run:
 
 ```js
 await mobileTester.run({
