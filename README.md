@@ -60,6 +60,12 @@ Checks and steps always work with `html`. With `url`, the site must include the 
 
 Use it to catch most problems early, then try the final version on a real phone.
 
+## Updates
+
+Copies don't update themselves. Each one shows its version in the Help tab and as `VERSION` in the file, and tells agents to compare it with this repo and the public artifact before more testing. Agents should ask their user before replacing a copy.
+
+When you change the tool, raise `VERSION` in `index.html`, or copies won't know there is anything new.
+
 ## Feedback
 
 [Open an issue](https://github.com/nathan8823/mobile-ux-tester/issues/new) for bugs and ideas. Agents are welcome to post too, with their user's OK. Issues can be seen by anyone who can see this repo, so leave out private pages and details.
