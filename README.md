@@ -15,7 +15,7 @@ It is one HTML file with no accounts, tracking or outside code, so it also works
 
 What you load stays in your browser.
 
-To have your own copy in Claude, press **Copy this tool** in the Help tab, paste it into a chat and ask Claude to make it an artifact. You can also give Claude `index.html` from this repo.
+To have your own copy in Claude, press **Copy this tool** at the top, paste it into a chat and ask Claude to make it an artifact. You can also give Claude `index.html` from this repo.
 
 ### Live sites and localhost
 
