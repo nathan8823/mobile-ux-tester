@@ -30,6 +30,7 @@ const read=()=>{const h=i=>Math.round(document.getElementById(i).getBoundingClie
 const REAL={in:[402,714],out:[402,874],scr:[402,874],dpr:3,vh:754,svh:714,lvh:754,dvh:714,sa:'0px',vv:[402,714,1],hover:false,coarse:true,ori:'portrait-primary',tp:5,plat:'iPhone'};
 
 const pngs={},PNG=async(w,h)=>pngs[w+'x'+h]??=await (async()=>{const p=await ctx.newPage();const u=await p.evaluate(([w,h])=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').fillRect(0,0,w,h);return c.toDataURL()},[w,h]);await p.close();return u})();
+const WANT={'iphone-18-pro':'mute-L up-L down-L lock-R','iphone-18-pro-max':'mute-L up-L down-L lock-R','iphone-duo':'down-T up-T lock-R','iphone-air':'mute-L up-L down-L lock-R','iphone-17e':'mute-L up-L down-L lock-R','galaxy-s26':'up-R down-R lock-R','galaxy-z-fold8':'up-R down-R lock-R','pixel-11':'lock-R up-R down-R','small-phone':'mute-L up-L down-L lock-T home','iphone-se':'mute-L up-L down-L lock-R home','iphone-16':'mute-L up-L down-L lock-R','iphone-17':'mute-L up-L down-L lock-R','iphone-17-pro-max':'mute-L up-L down-L lock-R','galaxy-s25':'up-R down-R lock-R','pixel-9':'lock-R up-R down-R','ipad-mini':'down-T up-T lock-T','ipad-air':'up-R down-R lock-T','custom':'up-R down-R lock-R'};
 const ONLY=process.env.ONLY;const all=[
 async()=>{let p;say('Google guidelines');
 const GOOD={head:'<meta name="description" content="Bikes to rent by the hour.">',body:`<h1>Bikes</h1><p>Rent a bike by the hour and ride along the water until sunset with a <a href="/map">free map of the harbour</a>.</p><p><a href="/prices" style="display:block;padding:16px">See prices</a></p><img src="IMG400" width="200" height="100" alt="A bike"><img src="IMG400" style="width:100%;aspect-ratio:2/1" alt="Pier"><form><label>Email<input type="email" name="email" autocomplete="email" style="display:block;height:48px;font-size:16px"></label><button style="height:48px;width:100%;margin-top:16px">Book</button></form><script type="application/ld+json">{"@type":"Product"}<\/script>`};
@@ -128,11 +129,10 @@ ok('agents are told where updates are and to ask first',[v[2].includes('version\
  p=await ctx.newPage();await p.goto(base+'app/route');ok('snippet does nothing outside the tool',await p.evaluate(()=>[navigator.platform!=='iPhone',v.offsetHeight===innerHeight]),[true,true]);await p.goto(base+'copy?device=pixel-9');await p.waitForTimeout(1200);ok('a copied tool works',await p.locator('.size').innerText(),'Page area 412 × 803');await p.close()}
 p=await open(H('<a id=g href="#x">jump</a><button id=b>push</button><div style="height:2000px"></div><h2 id=x>End</h2><script>b.onclick=()=>history.pushState({n:1},"","/deep/link");onpopstate=()=>b.textContent="popped"</script>'));await p.tap('#b');await p.locator('.addr [data-a=back]').click();await p.waitForTimeout(400);ok('pushState and Back',await p.ev(()=>b.textContent),'popped');await p.close();
 },
-async()=>{let p;say('Phone body');
-const WANT={'small-phone':'mute-L up-L down-L lock-T home','iphone-se':'mute-L up-L down-L lock-R home','iphone-16':'mute-L up-L down-L lock-R','iphone-17':'mute-L up-L down-L lock-R','iphone-17-pro-max':'mute-L up-L down-L lock-R','galaxy-s25':'up-R down-R lock-R','pixel-9':'lock-R up-R down-R','ipad-mini':'down-T up-T lock-T','ipad-air':'up-R down-R lock-T','custom':'up-R down-R lock-R'};
+...[0,1,2].map(part=>async()=>{let p;say('Phone body, part '+(part+1));
 const page=H('<p>Hi</p><video id=v></video>');p=await open(page);
 // Swapping the phone in the menu must swap its buttons, and each one must work where it is drawn
-for(const [id,want] of Object.entries(WANT)){await p.selectOption('#dev-0',id);await p.waitForTimeout(700);
+for(const [id,want] of Object.entries(WANT).filter((x,i)=>i%3===part)){await p.selectOption('#dev-0',id);await p.waitForTimeout(700);
  const got=await p.evaluate(()=>[...document.querySelectorAll('.shell button')].map(b=>b.dataset.a+(b.classList.contains('key')?'-'+b.classList[1]:'')).join(' '));
  const row=await p.evaluate(()=>[...document.querySelectorAll('.ctl button')].map(b=>b.dataset.a).join(' '));
  ok(id+' buttons',[got,row],[want,(/galaxy|pixel|custom/.test(id)?'back ':'')+'home lock down up'+(/mute/.test(want)?' mute':'')]);
@@ -144,11 +144,29 @@ for(const [id,want] of Object.entries(WANT)){await p.selectOption('#dev-0',id);a
    await edge();if(a==='up'||a==='down'){if(!await p.locator('.hud b').count())bad.push(a+land)}else{const is=async w=>{for(let i=0;i<20;i++){if(await on(a)===w)return true;await p.waitForTimeout(50)}};if(!await is('true'))bad.push(a+land);await edge();if(!await is('false'))bad.push(a+' off '+land)}}
   if(land)await p.click('#rotate')}
  ok(id+' buttons work upright and sideways',bad,[])}
-await p.close();
+await p.close();if(part)return;
 p=await open(page);await p.locator('.ctl [data-a=down]').click({clickCount:4});await p.waitForTimeout(300);ok('volume reaches the page',await p.ev(()=>v.volume),.75);
 await p.locator('.ctl [data-a=home]').click();await p.locator('.homes [data-a=browser]').click();ok('home light goes off again',await p.locator('.ctl [data-a=home]').getAttribute('aria-pressed'),'false');
 await p.click('#add');await p.waitForTimeout(600);ok('two phones side by side',await p.locator('.shell .body').count(),2);await p.locator('[data-a=remove]').first().click();await p.waitForTimeout(400);ok('removing one leaves one',await p.locator('.shell .body').count(),1);
 ok('no script errors',p.errs,[]);await p.close();
+}),
+async()=>{let p;say('Matches Apple\'s iPhone Duo simulator (iOS 27.1)');
+const DUO={...REAL,in:[382,580],out:[466,678],scr:[466,678],vh:598,svh:580,lvh:598,dvh:580,vv:[382,580,1]},OPEN={...DUO,in:[951,589],out:[951,669],vh:618,svh:589,lvh:618,dvh:589,sa:'2px 0px 34px',vv:[951,589,1],ori:'landscape-secondary'};
+const same=async(n,want)=>{let g;for(let i=0;i<20;i++){g=await p.ev(read);if(JSON.stringify(g)===JSON.stringify(want))break;await p.waitForTimeout(100)}ok(n,g,want)};
+const top=async()=>{for(let i=0;i<8&&await p.ev(()=>scrollY>0);i++){await p.drag(200,150,200,450);await p.waitForTimeout(500)}};
+p=await open(H(M),{devices:['iphone-duo']});await p.ev(()=>{window.kept=1});await same('folded',DUO);
+await p.drag(200,500,200,200);await same('folded, bars tucked',{...DUO,in:[382,598],dvh:598,vv:[382,598,1]});
+await top();await p.click('#rotate');await same('folded, sideways',{...DUO,in:[594,368],out:[678,466],vh:386,svh:368,lvh:386,dvh:368,vv:[594,368,1],ori:'landscape-primary'});await p.click('#rotate');
+await p.click('#fold');await same('Unfold opens it on its side',OPEN);ok('the page keeps running',await p.ev(()=>window.kept),1);
+await p.drag(400,450,400,150);await same('open, bars tucked',{...OPEN,in:[951,618],dvh:618,sa:'31px 0px 34px',vv:[951,618,1]});
+await top();await p.click('#rotate');await same('open, upright',{...OPEN,in:[669,871],out:[669,951],vh:900,svh:871,lvh:900,dvh:871,vv:[669,871,1],ori:'portrait-primary'});
+await p.click('#rotate');await p.click('#fold');await same('Unfold again folds it',DUO);ok('no script errors',p.errs,[]);await p.close();
+p=await open(H(M,'<!--NOCOVER-->'),{devices:['iphone-duo'],unfolded:true});await same('open without viewport-fit=cover',OPEN);
+for(const land of [1,0]){const bad=[];if(!land)await p.click('#rotate');await p.waitForTimeout(250);for(const a of ['up','down','lock']){const b=await p.locator(`.shell [data-a=${a}]`).boundingBox(),s=await p.locator('.body').boundingBox();let x=b.x+b.width/2,y=b.y+b.height/2;if(b.x<s.x)x=s.x-1;else if(b.x+b.width>s.x+s.width)x=s.x+s.width+1;else if(b.y<s.y)y=s.y-1;else y=s.y+s.height+1;await p.mouse.click(x,y);await p.waitForTimeout(100);if(!await p.locator(a==='lock'?'.off':'.hud b').count())bad.push(a)}await p.locator('.ctl [data-a=lock]').click();ok('open, buttons work '+(land?'sideways':'upright'),bad,[])}await p.close();
+p=await open(H(M),{devices:['iphone-duo'],unfolded:true,app:true});ok('open, app mode',await p.ev(()=>[innerWidth,innerHeight]),[951,618]);await p.close();
+p=await open(H('<p>x'),{devices:['galaxy-z-fold8','iphone-17']});{const r=await p.evaluate(()=>mobileTester.run({steps:[{fold:'open'},{expect:'p'},{fold:'closed'}]}));ok('fold steps, mixed phones',r.steps.map(s=>s.passed),[true,true]);ok('a phone that does not fold stays put',r.settings.landscape,false)}
+await p.click('#fold');await p.waitForTimeout(500);ok('Fold8 open',await p.ev(()=>[outerWidth,outerHeight,screen.width]),[704,933,704]);
+await p.locator('[data-a=remove]').first().click();await p.waitForTimeout(300);ok('Unfold is hidden without a folding phone',await p.locator('#fold').isVisible(),false);ok('no script errors',p.errs,[]);await p.close();
 },
 ];
 const sections=all.filter((f,i)=>!ONLY||ONLY.split(',').includes(String(i)));

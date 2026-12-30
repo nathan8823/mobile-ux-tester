@@ -31,6 +31,7 @@ Claude doesn't let an artifact open other sites. To test a live address, save `i
 ## What it does
 
 - Shows your page on up to four iPhones, iPads, Android phones or a custom size, with working side buttons, browser bars, rotation and an on-screen keyboard.
+- Folds and unfolds the iPhone Duo and Galaxy Z Fold8 while your page is running.
 - Turns your mouse into a finger: tap, long press, flick, pinch, pull to refresh and swipe back.
 - Checks for common mobile problems and for Google's mobile guidelines, and points to the element at fault.
 - Replays steps such as tap, type and expect, and reports what passed.
@@ -43,7 +44,7 @@ In the Claude artifact, an agent with a browser can paste a page in and click th
 ```js
 await mobileTester.run({
   html: "<!DOCTYPE html>...",      // or url: "http://localhost:3000"
-  devices: ["iphone-17", "galaxy-s25"],
+  devices: ["iphone-18-pro", "galaxy-s26"],
   steps: [{ tap: "text=Menu" }, { expect: "#nav" }, { snapshot: true }]
 })
 ```
@@ -55,7 +56,7 @@ Checks and steps always work with `html`. With `url`, the site must include the 
 ## What it can't tell you
 
 - It uses your computer's browser engine, so Safari-only bugs won't show in Chrome.
-- iPhone 17 page sizes were measured on Apple's simulator. Other page sizes, and the Android frames, are estimates.
+- iPhone 17 and iPhone Duo page sizes were measured on Apple's simulator. Other page sizes, app mode on the Duo, and the Android phones are estimates.
 - Speed, battery, camera, Bluetooth and app store apps need a real phone.
 
 Use it to catch most problems early, then try the final version on a real phone.
