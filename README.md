@@ -17,6 +17,8 @@ What you load stays in your browser.
 
 To have your own copy in Claude, press **Copy this tool** at the top, paste it into a chat and ask Claude to make it an artifact. You can also give Claude `index.html` from this repo.
 
+A copy is complete on its own. The tests, instructions and license are inside it, under the Help tab, so nobody needs this repo to use or change the tool.
+
 ### Live sites and localhost
 
 | | In the Claude artifact | In a saved copy of the file |
@@ -68,6 +70,8 @@ node test.mjs
 ```
 
 Set `ONLY=0,1` to run only some sections.
+
+`index.html` carries a copy of `test.mjs`. After editing the tests, run `node test.mjs --embed` to update it.
 
 ## License
 
